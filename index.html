@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercise Programs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, practical coaching card — calm, confident, no hype
+   IDEA: a laminated workout card you'd tuck in a suitcase
+   PICTURE: the numbered exercise list itself, big sets × reps you can read mid-set
+   COLOUR and TYPE: white ground, black ink, one red accent; Figtree 800 + Figtree
+   LAYOUT: program tabs on top, then the card: title, rules strip, numbered rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#5b636b,#9aa4ad);--line:light-dark(#e3e6ea,#262c33);--card:light-dark(#f6f7f9,#161b21);--red:#e6261f;--done:light-dark(#00a05a,#3cc985);--far:light-dark(#dfe3e8,#3a424b);--prop:light-dark(#f3c9a0,#9a6a3e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+h1{font-weight:800;font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 24px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+.tab{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab{display:inline-flex;align-items:center;gap:8px}.tab .ic{width:20px;height:20px;flex:none}
+h2{display:flex;align-items:center;gap:10px}h2 .ic{width:32px;height:32px;color:var(--red);flex:none}
+.tab:focus-visible,.row:focus-visible,a:focus-visible,.reset:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;border-top:6px solid var(--red);padding-top:16px}
+h2{font-weight:800;font-size:clamp(26px,4.5vw,34px);line-height:1.1;margin:0}
+.meta{color:var(--mute);white-space:nowrap}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:16px 0 8px;padding:0;list-style:none}
+.rules li{background:var(--card);border-radius:10px;padding:12px 14px;font-size:15px}
+.rules b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+ol{list-style:none;margin:16px 0 0;padding:0;counter-reset:n}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:18px 4px;border-bottom:1px solid var(--line);counter-increment:n;cursor:pointer;border-radius:6px}
+.row::before{content:counter(n);font-weight:800;font-size:22px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);grid-row:span 3}
+.row.done::before{content:"✓";background:var(--done)}
+.row.done .name{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mute)}
+.name{font-weight:800;font-size:20px;line-height:1.2;align-self:center}
+.dose{font-weight:800;font-size:20px;white-space:nowrap;text-align:right;align-self:center}
+.pic{grid-column:2/4;margin:6px 0 2px}.pic svg{display:block;height:118px;width:auto;max-width:100%}
+.how{grid-column:2/4;margin:2px 0 0;color:var(--ink)}
+.vid{grid-column:2/4;font-weight:600;font-size:15px}
+.vid a{color:var(--red);text-decoration:none}.vid a:hover{text-decoration:underline}
+.vid span{color:var(--mute);font-weight:400}
+.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:20px}
+.tip{margin:0;color:var(--mute);font-size:15px;max-width:60ch}
+.reset{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tip a{color:var(--red)}
+.tg{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+.soon{color:var(--mute);padding:24px 0}
+@media(max-width:600px){.row{grid-template-columns:40px minmax(0,1fr)}.dose{grid-column:2;text-align:left}.how,.vid,.pic{grid-column:2}.pic svg{height:96px}.row::before{grid-row:span 4;width:34px;height:34px;font-size:18px}}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .15s}.row:hover{background:var(--card)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Exercise Programs</h1>
+  <p class="sub">Pick a program. Tap an exercise to check it off as you go.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section id="program" aria-live="polite"></section>
+</div>
+<script>
+/*FIG*/
+const FIG = (() => {
+  const R = Math.PI / 180, F = 122;
+  const dir = a => [Math.sin(a * R), Math.cos(a * R)];
+  const add = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k];
+  const limb = (o, ang, L1, L2) => { const m = add(o, dir(ang[0]), L1); return [o, m, add(m, dir(ang[1]), L2)]; };
+
+  function build(p) {
+    const t = p.t || 0, up = [Math.sin(t * R), -Math.cos(t * R)];
+    const hip = [0, 0], sh = add(hip, up, 30);
+    const ht = t + (p.tilt || 0), hu = [Math.sin(ht * R), -Math.cos(ht * R)];
+    const head = add(sh, hu, 11);
+    const A = limb(sh, p.a || [4, 8], 16, 15), B = limb(sh, p.b || [-4, 4], 16, 15);
+    const L = limb(hip, p.l || [0, 0], 20, 20), M = limb(hip, p.m || [0, 0], 20, 20);
+    const toe = (leg, f) => add(leg[2], dir((f != null ? f : (leg === L ? p.l : p.m)?.[1] || 0) + 90), 6);
+    const J = { hip, sh, head, A, B, L, M, tL: toe(L, p.lf), tM: toe(M, p.mf) };
+    // ground: lowest point (with stroke radius) sits on the floor
+    const pts = [[hip, 6], [sh, 6], [head, 7], [A[1], 3], [A[2], 2], [B[1], 3], [B[2], 2], [L[1], 3], [L[2], 3], [M[1], 3], [M[2], 3], [J.tL, 2], [J.tM, 2]];
+    const low = Math.max(...pts.map(([q, r]) => q[1] + r));
+    const dx = p.x != null ? p.x : 60, dy = F - low + (p.dy || 0);
+    const mv = q => [q[0] + dx, q[1] + dy];
+    const out = {};
+    for (const k in J) out[k] = Array.isArray(J[k][0]) ? J[k].map(mv) : mv(J[k]);
+    return out;
+  }
+
+  const pl = (pts, w, c) => `<polyline points="${pts.map(q => q.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const part = (pts, w, fill) => pl(pts, w + 3, 'var(--ink)') + pl(pts, w, fill);
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+
+  function props(list, j, front) {
+    let s = '';
+    const at = k => k === 'A' ? j.A[2] : k === 'B' ? j.B[2] : j[k];
+    for (const pr of list || []) {
+      const ink = 'stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"';
+      if (front && pr.ball) {
+        const c = pr.ball === 'hands' ? mid(j.A[2], j.B[2]) : at(pr.ball);
+        const o = pr.off || [0, 0];
+        s += `<circle cx="${c[0] + o[0]}" cy="${c[1] + o[1]}" r="7.5" fill="var(--prop)" ${ink}/><path d="M${c[0] + o[0] - 7} ${c[1] + o[1]}h14" ${ink} fill="none" opacity=".5"/>`;
+      }
+      if (front && pr.strap) s += `<path d="M${j.A[2][0]} ${j.A[2][1]}L${at(pr.strap)[0]} ${at(pr.strap)[1]}" ${ink} stroke-dasharray="3 2" fill="none"/>`;
+      if (front) continue;
+      if (pr.box) {
+        const f = pr.box === 'mid' ? mid(j.L[2], j.M[2]) : at(pr.box);
+        const top = f[1] + 3.5, w = pr.w || 26, x = f[0] - w / 2 + (pr.ox || 0);
+        s += `<rect x="${x}" y="${top}" width="${w}" height="${F - top}" rx="1.5" fill="var(--prop)" ${ink}/>`;
+      }
+      if (pr.chair) {
+        const h = at(pr.chair), top = h[1] + 2.5, x2 = h[0] + 3, x1 = x2 - 22;
+        s += `<path d="M${x1} ${top}H${x2}M${x1 + 2} ${top}V${F}M${x2 - 2} ${top}V${F}M${x1} ${top}V${top - 24}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+      }
+      if (pr.wall) { const x = at(pr.wall)[0] + 3; s += `<rect x="${x}" y="8" width="8" height="${F - 8}" fill="var(--prop)" ${ink}/>`; }
+    }
+    return s;
+  }
+
+  function pose(p, ox) {
+    const j = build(p), far = 'var(--far)', near = 'var(--bg)';
+    let s = `<g transform="translate(${ox} 0)">`;
+    if (!p.nofloor) s += `<path d="M6 ${F + 1}H114" stroke="var(--line)" stroke-width="2"/>`;
+    s += props(p.props, j, false);
+    s += part(j.B.slice(0, 2), 7, far) + part(j.B.slice(1), 6, far);
+    s += part(j.M.slice(0, 2), 8, far) + part([j.M[1], j.M[2], j.tM], 7, far);
+    s += part([j.hip, j.sh], 13, near);
+    s += `<circle cx="${j.head[0]}" cy="${j.head[1]}" r="7" fill="${near}" stroke="var(--ink)" stroke-width="1.6"/>`;
+    s += part(j.L.slice(0, 2), 8, near) + part([j.L[1], j.L[2], j.tL], 7, near);
+    s += part(j.A.slice(0, 2), 7, near) + part(j.A.slice(1), 6, near);
+    s += props(p.props, j, true);
+    return s + '</g>';
+  }
+
+
+  function front(p, ox) {
+    const an = p.an || [12, 40], kn = p.kn || [10, 20], hw = 6.5, sw = p.sw || 11;
+    const dy = F - (an[1] + 4), X = q => (q[0] + 60).toFixed(1), Y = q => (q[1] + dy).toFixed(1);
+    const P = q => [q[0] + 60, q[1] + dy];
+    const sy = p.sh != null ? p.sh : -29, hy = p.hd != null ? p.hd : sy - 11;
+    const hand = p.hand;
+    let s = `<g transform="translate(${ox} 0)"><path d="M6 ${F + 1}H114" stroke="var(--line)" stroke-width="2"/>`;
+    if (p.circle) {
+      const c = P(p.circle.c), r = p.circle.r;
+      s += `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 4"/>`;
+      s += `<path d="M${c[0] + r - 5.5} ${c[1] - 2}h11l-5.5 8z" fill="var(--red)"/><path d="M${c[0] - r - 5.5} ${c[1] + 2}h11l-5.5 -8z" fill="var(--red)"/>`;
+    }
+    for (const m of [-1, 1]) {
+      const leg = [[m * hw, 0], [m * kn[0], kn[1]], [m * an[0], an[1]], [m * (an[0] + 5), an[1] + 1]].map(P);
+      s += part(leg.slice(0, 2), 9, 'var(--bg)') + part(leg.slice(1), 8, 'var(--bg)');
+    }
+    const tl = [-sw, sy], tr = [sw, sy], bl = [-hw - 2, 2], br = [hw + 2, 2];
+    s += `<path d="M${X(tl)} ${Y(tl)}L${X(tr)} ${Y(tr)}L${X(br)} ${Y(br)}L${X(bl)} ${Y(bl)}Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const hc = P([0, hy]);
+    s += `<circle cx="${hc[0]}" cy="${hc[1]}" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>`;
+    for (const m of [-1, 1]) {
+      const a = [m * (sw - 2), sy + 2], e = [(a[0] + hand[0]) / 2 + m * (p.bend || 0), (a[1] + hand[1]) / 2];
+      s += part([P(a), P(e), P([hand[0] + m * 3, hand[1]])], 6.5, 'var(--bg)');
+    }
+    const b = P(hand);
+    s += `<circle cx="${b[0]}" cy="${b[1]}" r="8" fill="var(--prop)" stroke="var(--ink)" stroke-width="2.2"/><path d="M${b[0] - 7.5} ${b[1]}h15" stroke="var(--ink)" stroke-width="2.2" opacity=".5"/>`;
+    return s + '</g>';
+  }
+  function svg(poses, label) {
+    const w = poses.length * 120 + (poses.length - 1) * 16;
+    let s = `<svg viewBox="0 0 ${w} 130" role="img" aria-label="${String(label).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" xmlns="http://www.w3.org/2000/svg">`;
+    poses.forEach((p, i) => {
+      s += p.front ? front(p, i * 136) : pose(p, i * 136);
+      if (i) s += `<path d="M${i * 136 - 12} 66h10m-4-4 4 4-4 4" stroke="var(--red)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+    return s + '</svg>';
+  }
+
+  const stand = { a: [4, 8], b: [-4, 4] };
+  const P = {
+    // Travel
+    "7-Minute Workout": [stand, { a: [-40, -10], b: [50, 110], l: [90, 0], m: [0, 0] }],
+    "Push-ups": [
+      { t: 64, l: [-64, -64], m: [-64, -64], a: [0, 0], b: [0, 0], lf: 0, mf: 0, x: 66 },
+      { t: 80, l: [-80, -80], m: [-80, -80], a: [-95, 20], b: [-95, 20], lf: 0, mf: 0, x: 66 }],
+    "Reverse lunges": [stand, { l: [80, -5], m: [-20, -75], a: [4, 8], b: [-4, 4], x: 56 }],
+    "Step-ups": [
+      { l: [75, -15], m: [0, 0], x: 46, props: [{ box: 'tL', w: 32, ox: 6 }] },
+      { l: [0, 0], m: [0, 0], x: 58, dy: -15.5, props: [{ box: 'tL', w: 32, ox: -2 }] }],
+    "Pike push-ups": [
+      { t: 125, a: [50, 50], b: [50, 50], l: [-20, -20], m: [-20, -20], x: 50, lf: 70, mf: 70 },
+      { t: 115, a: [-30, 20], b: [-30, 20], l: [-15, -15], m: [-15, -15], x: 50, lf: 75, mf: 75 }],
+    "Chair dips": [
+      { a: [-10, -10], b: [-10, -10], l: [75, 27], m: [75, 27], x: 52, props: [{ chair: 'A' }] },
+      { a: [-70, 30], b: [-70, 30], l: [85, 64], m: [85, 64], x: 52, props: [{ chair: 'A' }] }],
+    "Plank": [{ t: 77, l: [-77, -77], m: [-77, -77], a: [0, 90], b: [0, 90], lf: 0, mf: 0, x: 60 }],
+    // Medicine ball
+    "Big circles": [
+      { front: 1, hand: [-19, -66], circle: { c: [0, -47], r: 27 } }],
+    "Woodchopper": [
+      { front: 1, kn: [11, 20], an: [14, 40], hand: [0, -66] },
+      { front: 1, kn: [15, 14], an: [15, 32], sh: -16, hd: -21, sw: 12, hand: [0, 24], bend: 2 }],
+    "Standing Russian twist": [
+      { a: [90, 90], b: [90, 90], props: [{ ball: 'hands', off: [7, 0] }] },
+      { a: [-80, -80], b: [-80, -80], m: [-5, -25], mf: 40, props: [{ ball: 'hands', off: [-7, 0] }] }],
+    "Squat to press": [
+      { t: 35, l: [75, -25], m: [75, -25], a: [15, 160], b: [15, 160], props: [{ ball: 'hands', off: [5, 0] }] },
+      { a: [180, 180], b: [180, 180], props: [{ ball: 'hands', off: [0, -6] }] }],
+    "Sit-up": [
+      { t: -90, l: [145, 30], m: [145, 30], a: [150, -120], b: [150, -120], x: 60, props: [{ ball: 'hands', off: [0, -4] }] },
+      { t: 10, l: [145, 30], m: [145, 30], a: [40, 160], b: [40, 160], x: 48, props: [{ ball: 'hands', off: [5, 0] }] }],
+    "Rocky solo": [
+      { t: 12, l: [90, 90], m: [90, 90], a: [30, 70], b: [30, 70], x: 40, lf: 180, mf: 180, props: [{ ball: 'hands', off: [3, 0] }] },
+      { t: 12, l: [90, 90], m: [90, 90], a: [-45, -20], b: [-45, -20], x: 50, lf: 180, mf: 180, props: [{ ball: 'hands', off: [-3, 2] }] }],
+    "Toe touch": [
+      { t: -90, l: [180, 180], m: [180, 180], a: [-120, -120], b: [-120, -120], x: 74, lf: 90, mf: 90, props: [{ ball: 'hands', off: [-5, -2] }] },
+      { t: -45, l: [180, 180], m: [180, 180], a: [132, 132], b: [132, 132], x: 74, lf: 90, mf: 90, props: [{ ball: 'hands', off: [2, -4] }] }],
+    "45-degree twist": [
+      { t: -40, l: [130, 80], m: [130, 80], a: [100, 100], b: [100, 100], x: 52, props: [{ ball: 'hands', off: [6, 0] }] },
+      { t: -40, l: [130, 80], m: [130, 80], a: [20, 40], b: [20, 40], x: 52, props: [{ ball: 'hands', off: [4, 3] }] }],
+    "Suitcase crunch": [
+      { t: -90, l: [90, 90], m: [90, 90], a: [-110, -110], b: [-110, -110], x: 72, lf: 180, mf: 180, props: [{ ball: 'hands', off: [-2, -3] }] },
+      { t: -40, l: [150, 30], m: [92, 92], a: [120, 120], b: [120, 120], x: 58, mf: 180, props: [{ ball: 'hands', off: [5, -4] }] }],
+    "Diagonal crunch": [
+      { t: -90, l: [90, 90], m: [90, 90], a: [-125, -125], b: [-125, -125], x: 72, lf: 180, mf: 180, props: [{ ball: 'hands', off: [-2, -4] }] },
+      { t: -25, l: [90, 90], m: [90, 90], a: [55, 55], b: [55, 55], x: 50, lf: 180, mf: 180, props: [{ ball: 'hands', off: [5, 2] }] }],
+    // Stretching
+    "Hamstring stretch with strap": [
+      { t: -90, l: [160, 160], m: [90, 90], a: [148, 145], b: [148, 145], x: 66, lf: 70, mf: 180, props: [{ strap: 'tL' }] }],
+    "Quadriceps stretch": [
+      { l: [-15, -160], m: [0, 0], a: [-22, -22], b: [4, 8], lf: -70 }],
+    "Half-kneeling hip flexor stretch": [
+      { t: -3, l: [85, -5], m: [-12, -95], a: [35, 80], b: [35, 80], x: 54, mf: 0 }],
+    "Figure-4 hip & glute stretch": [
+      { t: -90, l: [150, 70], m: [120, 175], a: [160, 130], b: [160, 130], x: 66, lf: 160 }],
+    "Seated butterfly stretch": [
+      { t: 8, l: [80, -100], m: [76, -96], a: [30, 20], b: [30, 20], x: 50, lf: 0, mf: 0 }],
+    "Wall calf stretch (straight leg)": [
+      { t: 25, l: [30, -5], m: [-22, -22], a: [100, 95], b: [100, 95], x: 48, mf: 70, props: [{ wall: 'A' }] }],
+    "Thoracic open book rotation": [
+      { t: -90, l: [135, 85], m: [130, 80], a: [180, 180], b: [180, 180], x: 66, nofloor: 1, dy: -22 },
+      { t: -90, l: [135, 85], m: [130, 80], a: [0, 0], b: [180, 180], x: 66, nofloor: 1, dy: -22 }],
+    "Cross-body shoulder stretch": [
+      { a: [88, 88], b: [60, 115] }],
+    "Overhead triceps / shoulder stretch": [
+      { a: [172, -15], b: [150, -150], tilt: 8 }],
+    "Gentle neck side stretch": [
+      { a: [150, -110], tilt: 25 }],
+    "Hip & glute twist": [
+      { t: -90, l: [150, 30], m: [90, 90], a: [120, 100], b: [120, 100], x: 66, mf: 180 }]
+  };
+  return { svg, P };
+})();
+/*ENDFIG*/
+
+{
+const ICON = {
+  "travel-routine": '<path d="M5 21V4h10v17M15 9h4v12M3 21h18"/><path d="M8 7h1M11 7h1M8 10.5h1M11 10.5h1M8 14h1M11 14h1"/><path d="M9 21v-3h2v3"/>',
+  "medicine-ball-workout": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M5.6 5.6c2.8 3.4 2.8 9.4 0 12.8M18.4 5.6c-2.8 3.4-2.8 9.4 0 12.8"/>',
+  "stretching-routine": '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M12 9l-6-3M12 9l6-3M12 14l-5 6M12 14l5 6M4 21h16"/>'
+};
+const icon = id => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[id] || ""}</svg>`;
+const programs = [
+  {
+    id: "travel-routine",
+    name: "Travel Routine",
+    meta: "About 30 min · no equipment",
+    rules: [
+      ["When", "Your normal Day A, Day B schedule"],
+      ["Need", "Floor space and a sturdy chair or stairs"],
+      ["Rest", "60–90 seconds between sets"]
+    ],
+    tip: "When it starts to feel easy, lower more slowly instead of adding reps.",
+    exercises: [
+      { name: "7-Minute Workout", dose: "1 round",
+        how: "Twelve moves, 30 seconds each with 10 seconds rest. Go about 70% effort; it's your warm-up.",
+        url: "https://www.fitnessblender.com/videos/the-scientific-7-minute-workout-video-bodyweight-only-total-body-workout", src: "Fitness Blender" },
+      { name: "Push-ups", dose: "3 × max",
+        how: "Hands just wider than shoulders, body in one straight line. Lower your chest to just above the floor, then press up. Stop when your form breaks.",
+        url: "https://barbell-logic.com/how-to-push-up-gym-shorts/", src: "Barbell Logic" },
+      { name: "Reverse lunges", dose: "3 × 12/leg",
+        how: "Step one foot back and lower until both knees are near 90°. Drive through the front heel to stand. Keep your chest tall.",
+        url: "https://sweat.com/exercises/bodyweight-reverse-lunge", src: "Sweat" },
+      { name: "Step-ups", dose: "3 × 10/leg",
+        how: "Plant your whole foot on a stair or sturdy chair and push through that heel to stand tall. Step down slowly.",
+        url: "https://sweat.com/exercises/dumbbell-step-up", src: "Sweat (shown with dumbbells)" },
+      { name: "Pike push-ups", dose: "2 × 10",
+        how: "Start in a push-up, then walk your feet in so your hips form an upside-down V. Bend your elbows to bring your head toward the floor, then press back up.",
+        url: "https://sweat.com/exercises/pike-push-up", src: "Sweat" },
+      { name: "Chair dips", dose: "2 × 12",
+        how: "Hands on the chair edge beside your hips, fingers forward. Slide off, bend your elbows straight back to about 90°, then press up. Skip if your shoulders pinch.",
+        url: "https://sweat.com/exercises/tricep-dip", src: "Sweat" },
+      { name: "Plank", dose: "2 × 45 sec",
+        how: "Forearms under shoulders, body straight from head to heels. Squeeze your glutes, brace your core and keep breathing.",
+        url: "https://sweat.com/exercises/plank", src: "Sweat" }
+    ]
+  },
+  {
+    id: "medicine-ball-workout",
+    name: "Medicine Ball Workout",
+    meta: "About 15 min · one medicine ball",
+    rules: [
+      ["How", "20 reps of each move as one circuit, no rest between moves"],
+      ["Ball", "6, 8 or 10 lb"],
+      ["When", "3 days a week, on its own or after a workout"],
+      ["Too easy?", "Rest 60–90 seconds and do the circuit again"]
+    ],
+    tip: "Based on UNC basketball's \"Med Ball 200\" circuit.",
+    source: { label: "Men's Health: The Tar Heels Workout", url: "https://www.menshealth.com/fitness/a19532346/the-ultimate-medicine-ball-workout/" },
+    exercises: [
+      { name: "Big circles", dose: "10 each way",
+        how: "Stand with soft knees and the ball overhead, arms straight. Draw big circles in front of your body, 10 one direction and 10 the other.",
+        url: "https://exercise.com/exercises/big-circles-medicine-ball", src: "Exercise.com" },
+      { name: "Woodchopper", dose: "20",
+        how: "Feet a bit wider than shoulders, ball overhead. Hinge forward and swing the ball down between your legs as if to throw it back (hold on), then drive back up fast.",
+        url: "https://www.exercise.com/exercises/medicine-ball-wood-chop/", src: "Exercise.com" },
+      { name: "Standing Russian twist", dose: "20",
+        how: "Hold the ball out at chest height, arms straight. Pivot on one foot and rotate as far as you can to one side, then pivot and turn to the other. Both sides = 1 rep.",
+        url: "https://barbend.com/standing-russian-twists/", src: "BarBend" },
+      { name: "Squat to press", dose: "20",
+        how: "Ball at your chest, feet a bit wider than shoulders. Squat until thighs are at least parallel, then drive up and press the ball overhead in one motion.",
+        url: "https://www.exercise.com/exercises/medicine-ball-squat-to-press", src: "Exercise.com" },
+      { name: "Sit-up", dose: "20",
+        how: "Lie on your back, knees bent 90°, feet flat, ball held to your chest. Sit all the way up, then lower with control.",
+        url: "https://exercise.com/exercises/medicine-ball-sit-up", src: "Exercise.com" },
+      { name: "Rocky solo", dose: "10 each way",
+        how: "Sit with legs straight, ball over your lap. Twist and set the ball down behind you, twist the other way to pick it up and bring it back around. Do 10, then reverse direction.",
+        url: "https://www.youtube.com/results?search_query=medicine+ball+rocky+solo+exercise", src: "YouTube search" },
+      { name: "Toe touch", dose: "20",
+        how: "Lie on your back with legs straight up and the ball overhead. Keeping arms straight, lift your arms and torso until the ball touches your toes. Lower slowly.",
+        url: "https://www.exercise.com/exercises/medicine-ball-toe-touch", src: "Exercise.com" },
+      { name: "45-degree twist", dose: "20",
+        how: "Sit, lean back to about 45°, and lift your feet. Hold the ball out in front with straight arms and rotate fully to one side, then the other. Both sides = 1 rep.",
+        url: "https://sweat.com/exercises/russian-twist", src: "Sweat (feet down version)" },
+      { name: "Suitcase crunch", dose: "20",
+        how: "Lie flat, ball overhead just off the floor. Sit up as you pull one knee in and bring the ball over it toward your foot. Lower, then repeat with the other knee.",
+        url: "https://www.exercise.com/exercises/medicine-ball-suitcase-crunch/", src: "Exercise.com" },
+      { name: "Diagonal crunch", dose: "20",
+        how: "Lie with legs wide, rolled onto one hip, ball overhead at 10 o'clock. Crunch up and touch the ball to the floor between your legs, then roll to the other hip with the ball at 2 o'clock.",
+        url: "https://www.exercise.com/exercises/medicine-ball-diagonal-crunch/", src: "Exercise.com" }
+    ]
+  },
+  {
+    id: "stretching-routine",
+    name: "Stretching Routine",
+    meta: "About 12–15 min · strap and mat",
+    rules: [
+      ["Hold", "20–30 seconds each stretch"],
+      ["Breathe", "Slowly, through your nose"],
+      ["Rounds", "One round only, no repeats"]
+    ],
+    tip: "Ease into each stretch. Mild tension, never pain.",
+    exercises: [
+      { name: "Hamstring stretch with strap", dose: "20–30 sec/side",
+        how: "Lie on your back, loop the strap around one foot and raise the leg straight. Pull your toes gently toward your shin. Switch sides.",
+        targets: "Hamstrings, calves, Achilles, ankle",
+        url: "https://www.youtube.com/watch?v=Il1L75v6gq0", src: "Ask Doctor Jo" },
+      { name: "Quadriceps stretch", dose: "20–30 sec/side",
+        how: "Stand tall, grab your ankle and pull your heel toward your glutes, keeping knees together and hips neutral. Switch sides.",
+        targets: "Quadriceps, hip stabilizers",
+        url: "https://www.youtube.com/watch?v=zi5__zBRzYc", src: "YouTube" },
+      { name: "Half-kneeling hip flexor stretch", dose: "20–30 sec/side",
+        how: "Kneel on one knee with the other foot forward. Gently shift your hips forward while keeping your torso upright. Switch sides.",
+        targets: "Hip flexors, psoas, front of hips",
+        url: "https://www.youtube.com/watch?v=mzPvzMivukw", src: "HSS" },
+      { name: "Figure-4 hip & glute stretch", dose: "20–30 sec/side",
+        how: "Lie on your back, cross one ankle over the opposite knee and pull your legs toward your chest. Switch sides.",
+        targets: "Glutes, piriformis, hip rotators",
+        url: "https://www.youtube.com/watch?v=2VE_NLcNMvQ", src: "Ask Doctor Jo" },
+      { name: "Seated butterfly stretch", dose: "20–30 sec",
+        how: "Sit tall with the soles of your feet together. Let your knees fall toward the floor; gently assist with your elbows if comfortable.",
+        targets: "Inner thighs, groin, hips",
+        url: "https://www.youtube.com/watch?v=4xweyzS7Rno", src: "Your Exercise Solution" },
+      { name: "Wall calf stretch (straight leg)", dose: "20–30 sec/side",
+        how: "Hands on the wall, one foot back with the heel down and knee straight. Lean forward. Switch sides.",
+        targets: "Calf, Achilles",
+        url: "https://www.youtube.com/shorts/7SO6QzfBRaE", src: "YouTube Short" },
+      { name: "Thoracic open book rotation", dose: "20–30 sec/side",
+        how: "Lie on your side with knees bent and arms together. Rotate your top arm open while keeping your knees down. Switch sides.",
+        targets: "Upper back, ribs, posture muscles",
+        url: "https://www.youtube.com/shorts/rIU8DST-cZ0", src: "YouTube Short" },
+      { name: "Cross-body shoulder stretch", dose: "20–30 sec/side",
+        how: "Bring one arm across your chest and gently pull it in with the other arm. Switch sides.",
+        targets: "Rear delts, upper back, shoulder",
+        url: "https://www.youtube.com/watch?v=-1K0m5ywRcY", src: "YouTube" },
+      { name: "Overhead triceps / shoulder stretch", dose: "20–30 sec/side",
+        how: "Raise one arm overhead, bend the elbow and gently press it back with your other hand. Switch sides.",
+        targets: "Triceps, lats, shoulders",
+        url: "https://www.youtube.com/shorts/-WFQhIRimnw", src: "YouTube Short" },
+      { name: "Gentle neck side stretch", dose: "20–30 sec/side",
+        how: "Sit or stand tall. Tilt your ear toward your shoulder, with light pressure from your hand if needed. Switch sides.",
+        targets: "Neck, upper traps",
+        url: "https://www.youtube.com/shorts/TJp7Y7zdVgQ", src: "YouTube Short" },
+      { name: "Hip & glute twist", dose: "20–30 sec/side",
+        how: "Lie on your back with arms out. Pull one knee to your chest and guide it across your body, shoulders down, head turned the other way. Switch sides.",
+        targets: "Glutes, hip rotators, lower back",
+        url: "https://www.youtube.com/shorts/ElKoMMaTPCM", src: "YouTube Short" }
+    ]
+  }
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tabs = document.getElementById("tabs");
+const out = document.getElementById("program");
+
+tabs.innerHTML = programs.map(p =>
+  `<button class="tab" role="tab" id="tab-${p.id}" data-id="${p.id}">${icon(p.id)}${esc(p.name)}</button>`
+).join("");
+
+function show(id) {
+  const p = programs.find(x => x.id === id) || programs[0];
+  for (const t of tabs.querySelectorAll(".tab[data-id]")) t.setAttribute("aria-selected", t.dataset.id === p.id);
+  out.innerHTML = `
+    <div class="head"><h2>${icon(p.id)}${esc(p.name)}</h2><span class="meta">${esc(p.meta)}</span></div>
+    <ul class="rules">${p.rules.map(r => `<li><b>${esc(r[0])}</b>${esc(r[1])}</li>`).join("")}</ul>
+    <ol>${p.exercises.map(e => `
+      <li class="row" tabindex="0" role="checkbox" aria-checked="false">
+        <span class="name">${esc(e.name)}</span>
+        <span class="dose">${esc(e.dose)}</span>
+        ${FIG.P[e.name] ? `<div class="pic">${FIG.svg(FIG.P[e.name], e.name)}</div>` : ""}
+        <p class="how">${esc(e.how)}${e.targets ? `<span class="tg">Targets: ${esc(e.targets)}</span>` : ""}</p>
+        <div class="vid"><a href="${esc(e.url)}" target="_blank" rel="noopener">Watch the video ↗</a> <span>${esc(e.src)}</span></div>
+      </li>`).join("")}</ol>
+    <div class="foot"><p class="tip">${esc(p.tip)}${p.source ? ` Source: <a href="${esc(p.source.url)}" target="_blank" rel="noopener">${esc(p.source.label)}</a>` : ""}</p><button class="reset" type="button">Reset checkmarks</button></div>`;
+}
+
+function toggle(row) {
+  const on = row.classList.toggle("done");
+  row.setAttribute("aria-checked", on);
+}
+
+tabs.addEventListener("click", e => {
+  const b = e.target.closest(".tab[data-id]");
+  if (b) { show(b.dataset.id); try { history.replaceState(null, "", "#" + b.dataset.id); } catch (_) {} }
+});
+out.addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  if (e.target.closest(".reset")) { for (const r of out.querySelectorAll(".row.done")) toggle(r); return; }
+  const row = e.target.closest(".row");
+  if (row) toggle(row);
+});
+out.addEventListener("keydown", e => {
+  const row = e.target.closest(".row");
+  if (row && e.target === row && (e.key === " " || e.key === "Enter")) { e.preventDefault(); toggle(row); }
+});
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
