@@ -12,7 +12,7 @@
    PICTURE: the numbered exercise list itself, big sets × reps you can read mid-set
    COLOUR and TYPE: white ground, black ink, one red accent; Figtree 800 + Figtree
    LAYOUT: program tabs on top, then the card: title, rules strip, numbered rows */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#5b636b,#9aa4ad);--line:light-dark(#e3e6ea,#262c33);--card:light-dark(#f6f7f9,#161b21);--red:#e6261f;--done:light-dark(#00a05a,#3cc985);--far:light-dark(#dfe3e8,#3a424b);--prop:light-dark(#f3c9a0,#9a6a3e)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#5b636b,#9aa4ad);--line:light-dark(#e3e6ea,#262c33);--card:light-dark(#f6f7f9,#161b21);--red:#e6261f;--done:light-dark(#00a05a,#3cc985);--far:light-dark(#dfe3e8,#3a424b);--prop:light-dark(#f3c9a0,#9a6a3e);--band:light-dark(#1f9d8a,#4fd1bd)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -47,6 +47,7 @@ ol{list-style:none;margin:16px 0 0;padding:0;counter-reset:n}
 .tip{margin:0;color:var(--mute);font-size:15px;max-width:60ch}
 .reset{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .tip a{color:var(--red)}
+h3{font-weight:800;font-size:22px;margin:28px 0 0;padding-top:4px}
 .tg{display:block;color:var(--mute);font-size:15px;margin-top:2px}
 .soon{color:var(--mute);padding:24px 0}
 @media(max-width:600px){.row{grid-template-columns:40px minmax(0,1fr)}.dose{grid-column:2;text-align:left}.how,.vid,.pic{grid-column:2}.pic svg{height:96px}.row::before{grid-row:span 4;width:34px;height:34px;font-size:18px}}
@@ -84,6 +85,7 @@ const FIG = (() => {
     const mv = q => [q[0] + dx, q[1] + dy];
     const out = {};
     for (const k in J) out[k] = Array.isArray(J[k][0]) ? J[k].map(mv) : mv(J[k]);
+    out.t = t;
     return out;
   }
 
@@ -93,13 +95,19 @@ const FIG = (() => {
 
   function props(list, j, front) {
     let s = '';
-    const at = k => k === 'A' ? j.A[2] : k === 'B' ? j.B[2] : j[k];
+    const at = k => k === 'A' ? j.A[2] : k === 'B' ? j.B[2] : k === 'Mk' ? j.M[1] : k === 'Lk' ? j.L[1] : j[k];
     for (const pr of list || []) {
       const ink = 'stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"';
       if (front && pr.ball) {
         const c = pr.ball === 'hands' ? mid(j.A[2], j.B[2]) : at(pr.ball);
         const o = pr.off || [0, 0];
         s += `<circle cx="${c[0] + o[0]}" cy="${c[1] + o[1]}" r="7.5" fill="var(--prop)" ${ink}/><path d="M${c[0] + o[0] - 7} ${c[1] + o[1]}h14" ${ink} fill="none" opacity=".5"/>`;
+      }
+      if (front && pr.db) for (const k of pr.db === 2 ? ['B', 'A'] : ['A']) s += dbell(at(k));
+      if (front && pr.band) {
+        const p1 = pr.band[0] === 'back' ? [j.sh[0] - Math.cos(j.t * R) * 9, j.sh[1] - Math.sin(j.t * R) * 9 + 2] : at(pr.band[0]), p2 = at(pr.band[1]);
+        s += `<path d="M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}" stroke="var(--band)" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+        if (pr.band[0] === 'back') { const q = at('B'); s += `<path d="M${p1[0]} ${p1[1]}L${q[0]} ${q[1]}" stroke="var(--band)" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"/>`; }
       }
       if (front && pr.strap) s += `<path d="M${j.A[2][0]} ${j.A[2][1]}L${at(pr.strap)[0]} ${at(pr.strap)[1]}" ${ink} stroke-dasharray="3 2" fill="none"/>`;
       if (front) continue;
@@ -111,6 +119,19 @@ const FIG = (() => {
       if (pr.chair) {
         const h = at(pr.chair), top = h[1] + 2.5, x2 = h[0] + 3, x1 = x2 - 22;
         s += `<path d="M${x1} ${top}H${x2}M${x1 + 2} ${top}V${F}M${x2 - 2} ${top}V${F}M${x1} ${top}V${top - 24}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+      }
+      if (pr.ruck) {
+        const t = j.t || 0, c = mid(j.hip, j.sh), cx = c[0] - Math.cos(t * R) * 9 + Math.sin(t * R) * 3, cy = c[1] - Math.sin(t * R) * 9 - Math.cos(t * R) * 3;
+        s += `<rect x="${cx - 5.5}" y="${cy - 10}" width="11" height="20" rx="3" fill="var(--prop)" ${ink} transform="rotate(${t} ${cx} ${cy})"/>`;
+      }
+      if (pr.bench) {
+        const f = at(pr.bench), top = f[1] + (pr.dy != null ? pr.dy : 6), w = pr.w || 46, x = f[0] - w / 2 + (pr.ox || 0);
+        s += `<rect x="${x}" y="${top}" width="${w}" height="5" rx="1.5" fill="var(--prop)" ${ink}/><path d="M${x + 4} ${top + 5}V${F}M${x + w - 4} ${top + 5}V${F}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`;
+      }
+      if (pr.incline) {
+        const t = j.t || 0, sd = pr.incline === 'front' ? 1 : -1, nx = Math.cos(t * R) * 9 * sd, ny = Math.sin(t * R) * 9 * sd;
+        const p1 = [j.hip[0] + nx, j.hip[1] + ny], p2 = [j.sh[0] + nx, j.sh[1] + ny];
+        s += `<path d="M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}" stroke="var(--ink)" stroke-width="7.5" stroke-linecap="round"/><path d="M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}" stroke="var(--prop)" stroke-width="4.5" stroke-linecap="round"/><path d="M${p1[0]} ${p1[1] + 3}V${F}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`;
       }
       if (pr.wall) { const x = at(pr.wall)[0] + 3; s += `<rect x="${x}" y="8" width="8" height="${F - 8}" fill="var(--prop)" ${ink}/>`; }
     }
@@ -133,32 +154,43 @@ const FIG = (() => {
   }
 
 
+  function dbell(c) {
+    return `<path d="M${c[0] - 6} ${c[1]}h12" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><rect x="${c[0] - 9}" y="${c[1] - 4.5}" width="4" height="9" rx="1" fill="var(--ink)"/><rect x="${c[0] + 5}" y="${c[1] - 4.5}" width="4" height="9" rx="1" fill="var(--ink)"/>`;
+  }
+
   function front(p, ox) {
-    const an = p.an || [12, 40], kn = p.kn || [10, 20], hw = 6.5, sw = p.sw || 11;
-    const dy = F - (an[1] + 4), X = q => (q[0] + 60).toFixed(1), Y = q => (q[1] + dy).toFixed(1);
+    const sw = p.sw || 11, hw = 6.5;
+    const kn = p.kn || [10, 20], an = p.an || [12, 40];
+    const LR = p.legR || { kn, an }, LL = p.legL || { kn: [-kn[0], kn[1]], an: [-an[0], an[1]] };
+    const dy = F - (Math.max(LR.an[1], LL.an[1]) + 4), X = q => (q[0] + 60).toFixed(1), Y = q => (q[1] + dy).toFixed(1);
     const P = q => [q[0] + 60, q[1] + dy];
     const sy = p.sh != null ? p.sh : -29, hy = p.hd != null ? p.hd : sy - 11;
-    const hand = p.hand;
+    const hR = p.handR || (p.hand ? [p.hand[0] + 3, p.hand[1]] : [15, -2]);
+    const hL = p.handL || (p.hand ? [p.hand[0] - 3, p.hand[1]] : [-hR[0], hR[1]]);
     let s = `<g transform="translate(${ox} 0)"><path d="M6 ${F + 1}H114" stroke="var(--line)" stroke-width="2"/>`;
     if (p.circle) {
       const c = P(p.circle.c), r = p.circle.r;
       s += `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 4"/>`;
       s += `<path d="M${c[0] + r - 5.5} ${c[1] - 2}h11l-5.5 8z" fill="var(--red)"/><path d="M${c[0] - r - 5.5} ${c[1] + 2}h11l-5.5 -8z" fill="var(--red)"/>`;
     }
-    for (const m of [-1, 1]) {
-      const leg = [[m * hw, 0], [m * kn[0], kn[1]], [m * an[0], an[1]], [m * (an[0] + 5), an[1] + 1]].map(P);
+    for (const [m, lg] of [[-1, LL], [1, LR]]) {
+      const leg = [[m * hw, 0], lg.kn, lg.an, [lg.an[0] + m * 5, lg.an[1] + 1]].map(P);
       s += part(leg.slice(0, 2), 9, 'var(--bg)') + part(leg.slice(1), 8, 'var(--bg)');
     }
     const tl = [-sw, sy], tr = [sw, sy], bl = [-hw - 2, 2], br = [hw + 2, 2];
     s += `<path d="M${X(tl)} ${Y(tl)}L${X(tr)} ${Y(tr)}L${X(br)} ${Y(br)}L${X(bl)} ${Y(bl)}Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`;
     const hc = P([0, hy]);
     s += `<circle cx="${hc[0]}" cy="${hc[1]}" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>`;
-    for (const m of [-1, 1]) {
-      const a = [m * (sw - 2), sy + 2], e = [(a[0] + hand[0]) / 2 + m * (p.bend || 0), (a[1] + hand[1]) / 2];
-      s += part([P(a), P(e), P([hand[0] + m * 3, hand[1]])], 6.5, 'var(--bg)');
+    for (const [m, hd] of [[-1, hL], [1, hR]]) {
+      const a = [m * (sw - 2), sy + 2], e = [(a[0] + hd[0]) / 2 + m * (p.bend || 0), (a[1] + hd[1]) / 2 + (p.elbowY || 0)];
+      s += part([P(a), P(e), P(hd)], 6.5, 'var(--bg)');
+      if (p.prop === 'db') s += dbell(P(hd));
     }
-    const b = P(hand);
-    s += `<circle cx="${b[0]}" cy="${b[1]}" r="8" fill="var(--prop)" stroke="var(--ink)" stroke-width="2.2"/><path d="M${b[0] - 7.5} ${b[1]}h15" stroke="var(--ink)" stroke-width="2.2" opacity=".5"/>`;
+    if (p.band) s += `<path d="M${P(hL)[0]} ${P(hL)[1]}L${P(hR)[0]} ${P(hR)[1]}" stroke="var(--band)" stroke-width="3" stroke-linecap="round"/>`;
+    if (p.hand) {
+      const b = P(p.hand);
+      s += `<circle cx="${b[0]}" cy="${b[1]}" r="8" fill="var(--prop)" stroke="var(--ink)" stroke-width="2.2"/><path d="M${b[0] - 7.5} ${b[1]}h15" stroke="var(--ink)" stroke-width="2.2" opacity=".5"/>`;
+    }
     return s + '</g>';
   }
   function svg(poses, label) {
@@ -219,6 +251,109 @@ const FIG = (() => {
     "Diagonal crunch": [
       { t: -90, l: [90, 90], m: [90, 90], a: [-125, -125], b: [-125, -125], x: 72, lf: 180, mf: 180, props: [{ ball: 'hands', off: [-2, -4] }] },
       { t: -25, l: [90, 90], m: [90, 90], a: [55, 55], b: [55, 55], x: 50, lf: 180, mf: 180, props: [{ ball: 'hands', off: [5, 2] }] }],
+    // Dumbbell
+    "Squat (Ruck + DBs)": [
+      { a: [0, 0], b: [0, 0], props: [{ ruck: 1 }, { db: 2 }] },
+      { t: 30, l: [78, -25], m: [78, -25], a: [8, 8], b: [8, 8], props: [{ ruck: 1 }, { db: 2 }] }],
+    "Single leg Romanian deadlift": [
+      { a: [0, 0], b: [0, 0], props: [{ db: 2 }] },
+      { t: 80, l: [8, -6], m: [-82, -84], a: [2, 2], b: [2, 2], mf: 0, x: 66, props: [{ db: 2 }] }],
+    "Incline Press": [
+      { t: -55, l: [88, 0], m: [88, 0], a: [55, 170], b: [55, 170], x: 56, props: [{ incline: 'back' }, { db: 2 }] },
+      { t: -55, l: [88, 0], m: [88, 0], a: [145, 145], b: [145, 145], x: 56, props: [{ incline: 'back' }, { db: 2 }] }],
+    "Chest-Supported Dumbbell Row": [
+      { t: 55, l: [-25, -5], m: [-25, -5], a: [0, 0], b: [0, 0], x: 54, props: [{ incline: 'front' }, { db: 2 }] },
+      { t: 55, l: [-25, -5], m: [-25, -5], a: [-70, 0], b: [-70, 0], x: 54, props: [{ incline: 'front' }, { db: 2 }] }],
+    "Lateral Raise": [
+      { front: 1, handL: [-15, -2], handR: [15, -2], prop: 'db' },
+      { front: 1, handL: [-40, -28], handR: [40, -28], prop: 'db' }],
+    "Curl (reg & hammer)": [
+      { a: [0, 0], b: [0, 0], props: [{ db: 2 }] },
+      { a: [4, 165], b: [4, 165], props: [{ db: 2 }] }],
+    "Calf Raise (Ruck + DBs)": [
+      { a: [0, 0], b: [0, 0], props: [{ ruck: 1 }, { db: 2 }] },
+      { a: [0, 0], b: [0, 0], lf: -45, mf: -45, props: [{ ruck: 1 }, { db: 2 }] }],
+    "Farmer's Carry": [
+      { l: [22, -4], m: [-18, -30], a: [2, 2], b: [-2, -2], mf: 50, props: [{ db: 2 }] }],
+    "Reverse Lunge (Ruck + DBs)": [
+      { a: [0, 0], b: [0, 0], props: [{ ruck: 1 }, { db: 2 }] },
+      { l: [80, -5], m: [-20, -75], a: [0, 0], b: [0, 0], x: 56, props: [{ ruck: 1 }, { db: 2 }] }],
+    "Bench Press": [
+      { t: -90, l: [100, 0], m: [100, 0], a: [20, 178], b: [20, 178], x: 66, props: [{ bench: 'hip', w: 50, ox: -16 }, { db: 2 }] },
+      { t: -90, l: [100, 0], m: [100, 0], a: [180, 180], b: [180, 180], x: 66, props: [{ bench: 'hip', w: 50, ox: -16 }, { db: 2 }] }],
+    "One-Arm Row": [
+      { t: 88, l: [-12, 0], m: [0, -92], a: [0, 0], b: [0, 0], x: 50, mf: 180, props: [{ bench: 'Mk', w: 46, ox: 16, dy: 4 }, { db: 1 }] },
+      { t: 88, l: [-12, 0], m: [0, -92], a: [-80, 5], b: [0, 0], x: 50, mf: 180, props: [{ bench: 'Mk', w: 46, ox: 16, dy: 4 }, { db: 1 }] }],
+    "Shoulder Press": [
+      { a: [95, 178], b: [95, 178], props: [{ db: 2 }] },
+      { a: [178, 178], b: [178, 178], props: [{ db: 2 }] }],
+    "Bent-Over Reverse Fly": [
+      { front: 1, kn: [11, 19], an: [13, 38], sh: -18, hd: -23, sw: 12, handL: [-9, 10], handR: [9, 10], prop: 'db' },
+      { front: 1, kn: [11, 19], an: [13, 38], sh: -18, hd: -23, sw: 12, handL: [-40, -16], handR: [40, -16], prop: 'db' }],
+    "Overhead Triceps Extension": [
+      { a: [172, -25], b: [172, -25], props: [{ db: 1 }] },
+      { a: [175, 178], b: [175, 178], props: [{ db: 1 }] }],
+    // Balance
+    "Single-leg stand": [
+      { l: [55, -10], m: [0, 0], a: [60, 70], b: [-50, -40] }],
+    "Heel-to-toe walk": [
+      { l: [9, 9], m: [-9, -9], a: [55, 65], b: [-45, -40] }],
+    "Single-leg RDL": [
+      { a: [0, 0], b: [0, 0] },
+      { t: 80, l: [8, -6], m: [-82, -84], a: [2, 2], b: [2, 2], mf: 0, x: 66 }],
+    "Step-down": [
+      { a: [4, 8], b: [-4, 4], x: 50, dy: -12, props: [{ box: 'tL', w: 26, ox: -2 }] },
+      { t: 12, m: [70, -30], l: [25, 25], a: [70, 80], b: [60, 70], x: 46, lf: 30, props: [{ box: 'tM', w: 26, ox: -10 }] }],
+    "Clock reach": [
+      { m: [12, -8], l: [48, 48], a: [80, 80], b: [-60, -60], lf: 100 },
+      { m: [12, -8], l: [-42, -42], a: [80, 80], b: [-60, -60], t: 15 }],
+    "Single-leg calf raise": [
+      { l: [-10, -100], m: [0, 0], a: [4, 8], b: [-4, 4] },
+      { l: [-10, -100], m: [0, 0], a: [4, 8], b: [-4, 4], mf: -45 }],
+    // Runner
+    "Leg swings (front to back)": [
+      { l: [62, 62], m: [0, 0], a: [-30, -20], b: [35, 50] },
+      { l: [-38, -38], m: [0, 0], a: [-30, -20], b: [35, 50], t: 8 }],
+    "Leg swings (side to side)": [
+      { front: 1, legR: { kn: [20, 17], an: [31, 35] }, legL: { kn: [-8, 20], an: [-10, 40] }, handL: [-16, -6], handR: [16, -6], elbowY: -2, bend: 6 },
+      { front: 1, legR: { kn: [-2, 19], an: [-14, 36] }, legL: { kn: [-8, 20], an: [-10, 40] }, handL: [-16, -6], handR: [16, -6], elbowY: -2, bend: 6 }],
+    "Walking lunges": [
+      stand,
+      { l: [80, -5], m: [-20, -75], a: [4, 8], b: [-4, 4], x: 56 }],
+    "Open the gate": [
+      { front: 1, legR: { kn: [7, -3], an: [9, 15] }, legL: { kn: [-8, 20], an: [-10, 40] }, handL: [-16, -6], handR: [16, -6], elbowY: -2, bend: 6 },
+      { front: 1, legR: { kn: [23, -2], an: [25, 16] }, legL: { kn: [-8, 20], an: [-10, 40] }, handL: [-16, -6], handR: [16, -6], elbowY: -2, bend: 6 }],
+    "A-skips": [
+      { t: 4, l: [95, 5], m: [-8, -8], a: [-40, 50], b: [40, 150], lf: 20, mf: -40 }],
+    "Butt kicks": [
+      { t: 6, l: [-8, -168], m: [0, 0], a: [-40, 50], b: [40, 150], lf: -90, mf: -30 }],
+    "Strides": [
+      { t: 12, l: [45, -15], m: [-30, -85], a: [-45, 50], b: [45, 150], mf: 10 }],
+    // Bands
+    "Band squat": [
+      { a: [20, 170], b: [20, 170], props: [{ band: ['tL', 'sh'] }] },
+      { t: 30, l: [78, -25], m: [78, -25], a: [45, 175], b: [45, 175], props: [{ band: ['tL', 'sh'] }] }],
+    "Band Romanian deadlift": [
+      { a: [0, 0], b: [0, 0], props: [{ band: ['tL', 'A'] }] },
+      { t: 70, l: [8, -8], m: [8, -8], a: [2, 2], b: [2, 2], x: 62, props: [{ band: ['tL', 'A'] }] }],
+    "Band bent-over row": [
+      { t: 55, l: [18, -12], m: [18, -12], a: [8, 8], b: [8, 8], props: [{ band: ['tL', 'A'] }] },
+      { t: 55, l: [18, -12], m: [18, -12], a: [-70, 8], b: [-70, 8], props: [{ band: ['tL', 'A'] }] }],
+    "Band chest press": [
+      { a: [-55, 95], b: [-55, 95], m: [-10, -10], l: [10, 10], props: [{ band: ['back', 'A'] }] },
+      { a: [90, 90], b: [90, 90], m: [-10, -10], l: [10, 10], props: [{ band: ['back', 'A'] }] }],
+    "Band overhead press": [
+      { a: [95, 178], b: [95, 178], props: [{ band: ['tL', 'A'] }] },
+      { a: [178, 178], b: [178, 178], props: [{ band: ['tL', 'A'] }] }],
+    "Band pull-apart": [
+      { front: 1, handL: [-9, -24], handR: [9, -24], elbowY: -6, band: 1 },
+      { front: 1, handL: [-42, -27], handR: [42, -27], band: 1 }],
+    "Band curl": [
+      { a: [0, 0], b: [0, 0], props: [{ band: ['tL', 'A'] }] },
+      { a: [4, 165], b: [4, 165], props: [{ band: ['tL', 'A'] }] }],
+    "Band overhead triceps extension": [
+      { a: [172, -25], b: [172, -25], m: [-14, -14], l: [8, 8], props: [{ band: ['tM', 'A'] }] },
+      { a: [175, 178], b: [175, 178], m: [-14, -14], l: [8, 8], props: [{ band: ['tM', 'A'] }] }],
     // Stretching
     "Hamstring stretch with strap": [
       { t: -90, l: [160, 160], m: [90, 90], a: [148, 145], b: [148, 145], x: 66, lf: 70, mf: 180, props: [{ strap: 'tL' }] }],
@@ -252,6 +387,10 @@ const FIG = (() => {
 const ICON = {
   "travel-routine": '<path d="M5 21V4h10v17M15 9h4v12M3 21h18"/><path d="M8 7h1M11 7h1M8 10.5h1M11 10.5h1M8 14h1M11 14h1"/><path d="M9 21v-3h2v3"/>',
   "medicine-ball-workout": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M5.6 5.6c2.8 3.4 2.8 9.4 0 12.8M18.4 5.6c-2.8 3.4-2.8 9.4 0 12.8"/>',
+  "dumbbell": '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  "balance-routine": '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M5 10h14M12 14l-3 7M12 14l4 2.5M3 21h12"/>',
+  "runners-workout": '<circle cx="14" cy="4.5" r="2"/><path d="M13 8l-3 5 4 2-1 6M10 13l-4 1M13 8l4 3 3-1M3 21h18"/>',
+  "band-workout": '<rect x="3" y="8" width="18" height="8" rx="4"/><rect x="6.5" y="10.5" width="11" height="3" rx="1.5"/>',
   "stretching-routine": '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M12 9l-6-3M12 9l6-3M12 14l-5 6M12 14l5 6M4 21h16"/>'
 };
 const icon = id => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[id] || ""}</svg>`;
@@ -288,6 +427,43 @@ const programs = [
       { name: "Plank", dose: "2 × 45 sec",
         how: "Forearms under shoulders, body straight from head to heels. Squeeze your glutes, brace your core and keep breathing.",
         url: "https://sweat.com/exercises/plank", src: "Sweat" }
+    ]
+  },
+  {
+    id: "band-workout",
+    name: "Band Workout",
+    meta: "About 25 min · one loop band, no anchor",
+    rules: [
+      ["How", "Straight sets, 45–60 seconds rest"],
+      ["Harder", "Widen your stance or choke up on the band"],
+      ["Pack it", "Fits in a suitcase; pairs with Travel Routine"]
+    ],
+    tip: "Control the band on the way back. The return is half the work.",
+    exercises: [
+      { name: "Band squat", dose: "3 × 15",
+        how: "Stand on the band with feet shoulder-width and loop the top over your shoulders, hands holding it in front. Sit back and down to parallel, then drive up hard against the band.",
+        url: "https://library.theprehabguys.com/vimeo-video/squat-band", src: "The Prehab Guys" },
+      { name: "Band Romanian deadlift", dose: "3 × 12",
+        how: "Stand on the band, hands holding the top in front of your thighs. Soft knees, hinge your hips back with a flat back, then squeeze your glutes to stand tall.",
+        url: "https://fitbod.me/exercises/loop-band-romanian-deadlift", src: "Fitbod" },
+      { name: "Band bent-over row", dose: "3 × 12",
+        how: "Stand on the band and hinge forward with a flat back. Pull your elbows back toward your hips, squeeze your shoulder blades, then lower slowly.",
+        url: "https://library.theprehabguys.com/vimeo-video/bent-over-row-with-band/", src: "The Prehab Guys" },
+      { name: "Band chest press", dose: "3 × 12",
+        how: "Loop the band across your upper back and under your arms, one end in each hand at chest height. Press straight forward until your arms are straight, then return with control.",
+        url: "https://ie.physitrack.com/home-exercise-video/resisted-chest-press-with-resistance-band", src: "Physitrack" },
+      { name: "Band overhead press", dose: "2 × 12",
+        how: "Stand on the band, hands at shoulder height, palms forward. Press overhead without arching your back, then lower slowly.",
+        url: "https://library.theprehabguys.com/vimeo-video/overhead-press-band/", src: "The Prehab Guys" },
+      { name: "Band pull-apart", dose: "2 × 15",
+        how: "Hold the band in front at shoulder height, hands shoulder-width, arms straight. Pull it apart until your arms form a T, squeezing your shoulder blades, then return slowly.",
+        url: "https://library.theprehabguys.com/vimeo-video/band-pull-apart/", src: "The Prehab Guys" },
+      { name: "Band curl", dose: "2 × 12",
+        how: "Stand on the band, palms up, elbows pinned to your sides. Curl your hands to your shoulders and lower slowly.",
+        url: "https://theprehabguys.com/vimeo-video/bicep-curl-band/", src: "The Prehab Guys" },
+      { name: "Band overhead triceps extension", dose: "2 × 12",
+        how: "Stand on the band with your back foot, hands holding it behind your head, elbows pointing up. Straighten your arms overhead, then bend only at the elbows to lower.",
+        url: "https://library.theprehabguys.com/vimeo-video/overhead-tricep-extension-band", src: "The Prehab Guys" }
     ]
   },
   {
@@ -391,6 +567,142 @@ const programs = [
         targets: "Glutes, hip rotators, lower back",
         url: "https://www.youtube.com/shorts/ElKoMMaTPCM", src: "YouTube Short" }
     ]
+  },
+  {
+    id: "dumbbell",
+    name: "Dumbbell",
+    meta: "About 50 min · dumbbells, bench, ruck",
+    rules: [
+      ["Cadence", "Day A, Day B, rest day, repeat"],
+      ["Sets", "Straight sets, 60–90 seconds rest"],
+      ["Log", "Weight only, in your Health sheet"]
+    ],
+    tip: "Add weight when the top of the rep range feels easy for every set.",
+    groups: [
+      { title: "Day A: Full Body", exercises: [
+        { name: "7-Minute Workout", dose: "1 round",
+          how: "Twelve moves, 30 seconds each with 10 seconds rest. About 70% effort; it's a warm-up. Skip dips if your shoulders pinch.",
+          url: "https://www.fitnessblender.com/videos/the-scientific-7-minute-workout-video-bodyweight-only-total-body-workout", src: "Fitness Blender" },
+        { name: "Squat (Ruck + DBs)", dose: "2 × 10–15",
+          how: "Ruck high and tight, a dumbbell at each side, feet shoulder-width. Sit hips back and down to about parallel with a 3-second lower, then drive up through your heels.",
+          url: "https://www.youtube.com/shorts/OTyb4YUDYYY", src: "YouTube Short" },
+        { name: "Single leg Romanian deadlift", dose: "2 × 8–10/leg",
+          how: "Dumbbell in each hand (no ruck), soft knee. Hinge at the hips with a flat back as the free leg extends behind you, slow 3-second lower, then squeeze glutes to stand.",
+          url: "https://www.youtube.com/watch?v=IlOrGu1qzWs", src: "YouTube" },
+        { name: "Incline Press", dose: "3 × 8–12",
+          how: "On an incline bench, dumbbells at shoulder height. Press up until arms are straight, then lower slowly without bouncing or flaring your elbows.",
+          url: "https://www.youtube.com/watch?v=oZVCBM9f8Eo", src: "YouTube" },
+        { name: "Chest-Supported Dumbbell Row", dose: "3 × 8–12",
+          how: "Face down on a 30–45° incline. Drive your elbows back to pull the dumbbells to your lower ribs, squeeze, then lower with control.",
+          url: "https://www.youtube.com/shorts/oNsqMW1gPiU", src: "YouTube Short" },
+        { name: "Lateral Raise", dose: "2 × 12–15",
+          how: "Stand tall, dumbbells at your sides. Raise them out to the sides to just below shoulder height, then lower over 3 seconds.",
+          url: "https://www.youtube.com/watch?v=pOmbQuGeHf8", src: "YouTube" },
+        { name: "Curl (reg & hammer)", dose: "2 × 10–12",
+          how: "Elbows pinned to your sides. Curl the dumbbells to your shoulders and lower slowly. Alternate palms-forward and hammer grip.",
+          url: "https://www.youtube.com/watch?v=6DeLZ6cbgWQ", src: "YouTube" },
+        { name: "Calf Raise (Ruck + DBs)", dose: "2 × 15–20",
+          how: "Ruck on, dumbbells in hand, feet hip-width. Rise onto your toes, pause 2 seconds, then lower over 3 seconds.",
+          url: "https://www.youtube.com/watch?v=wxwY7GXxL4k", src: "YouTube" },
+        { name: "Farmer's Carry", dose: "2 × 40–50 m",
+          how: "Heavy dumbbells at your sides (no ruck), chest tall, ribs down. Walk, squeezing the handles hard; go heavy enough that your grip is nearly gone.",
+          url: "https://www.youtube.com/shorts/6j4mc-3Ze50", src: "YouTube Short" }
+      ] },
+      { title: "Day B: Full Body", exercises: [
+        { name: "7-Minute Workout", dose: "1 round",
+          how: "Same warm-up as Day A: twelve moves, 30 seconds each with 10 seconds rest, at about 70% effort.",
+          url: "https://www.fitnessblender.com/videos/the-scientific-7-minute-workout-video-bodyweight-only-total-body-workout", src: "Fitness Blender" },
+        { name: "Reverse Lunge (Ruck + DBs)", dose: "2 × 8–12/leg",
+          how: "Ruck on, dumbbells at your sides. Step back with control, lower until both knees are near 90° with the front knee tracking forward, then drive up.",
+          url: "https://www.youtube.com/watch?v=c1OSIZu_2AI", src: "YouTube" },
+        { name: "Bench Press", dose: "3 × 6–10",
+          how: "Lie back with dumbbells at the sides of your chest. Lower over 2–3 seconds, pause briefly, then press smoothly to straight arms.",
+          url: "https://www.youtube.com/watch?v=Y_7aHqXeCfQ", src: "YouTube" },
+        { name: "One-Arm Row", dose: "2 × 8–12/arm",
+          how: "One knee and hand on the bench, back flat. Pull your elbow toward your hip, squeeze 2 seconds, then let your lat stretch fully at the bottom. Don't twist.",
+          url: "https://www.youtube.com/shorts/X3DjVaH3kpw", src: "YouTube Short" },
+        { name: "Shoulder Press", dose: "2 × 8–10",
+          how: "Dumbbells at shoulder height. Press overhead, stopping just short of lockout, then lower over 3 seconds.",
+          url: "https://www.youtube.com/watch?v=qEwKCR5JCog", src: "YouTube" },
+        { name: "Lateral Raise", dose: "2 × 12–15",
+          how: "Same as Day A: raise to just below shoulder height and lower over 3 seconds.",
+          url: "https://www.youtube.com/watch?v=pOmbQuGeHf8", src: "YouTube" },
+        { name: "Bent-Over Reverse Fly", dose: "2 × 12–15",
+          how: "Hinge until your torso is nearly parallel to the floor, back flat, soft elbows. Raise the dumbbells out to shoulder height leading with the elbows, squeeze 1 second. Go light.",
+          url: "https://www.youtube.com/shorts/LsT-bR_zxLo", src: "YouTube Short" },
+        { name: "Overhead Triceps Extension", dose: "2 × 10–15",
+          how: "One dumbbell in both hands overhead, elbows pointing forward. Lower it behind your head by bending only the elbows, then extend back up.",
+          url: "https://www.youtube.com/shorts/AYqg9S5FrUU", src: "YouTube Short" },
+        { name: "Farmer's Carry", dose: "2 × 40–50 m",
+          how: "Same as Day A: heavy, tall posture, crushing grip.",
+          url: "https://www.youtube.com/shorts/6j4mc-3Ze50", src: "YouTube Short" }
+      ] }
+    ]
+  },
+  {
+    id: "balance-routine",
+    name: "Balance Routine",
+    meta: "About 10–12 min · a step and a wall",
+    rules: [
+      ["When", "2–3 days a week, or after a workout"],
+      ["Safety", "Stand near a wall or counter to steady yourself"],
+      ["Harder", "Close your eyes, or stand on a pillow"]
+    ],
+    tip: "Move slowly. Wobbling is the point; it's how your balance improves.",
+    exercises: [
+      { name: "Single-leg stand", dose: "3 × 30 sec/leg",
+        how: "Stand tall and lift one foot a few inches off the floor. Hold steady without tilting your hips. When 30 seconds is easy, try it with your eyes closed.",
+        url: "https://uofmhealth.org/health-library/acd9357", src: "Michigan Medicine" },
+      { name: "Heel-to-toe walk", dose: "2 × 20 steps",
+        how: "Walk a straight line, placing each heel directly in front of the other foot's toes. Eyes forward, not down.",
+        url: "https://patient.info/video/heel-toe-walk", src: "Patient" },
+      { name: "Single-leg RDL", dose: "2 × 8/leg",
+        how: "No weights. Stand on one leg with a soft knee, hinge forward with a flat back as the free leg reaches behind you, then stand tall again.",
+        url: "https://mayoclinic.org/connected-care/build-balance-one-leg-at-a-time/vid-20307382", src: "Mayo Clinic" },
+      { name: "Step-down", dose: "2 × 8/leg",
+        how: "Stand on a step. Slowly bend the standing knee and lower the other heel to lightly touch the floor in front, keeping your knee in line with your middle toe. Push back up.",
+        url: "https://uofmhealth.org/health-library/acd9358", src: "Michigan Medicine" },
+      { name: "Clock reach", dose: "2 rounds/leg",
+        how: "Balance on one leg in the middle of an imaginary clock. Tap the other foot to 12, 3 (or 9) and 6 o'clock, returning to center each time.",
+        url: "https://brookbushinstitute.com/videos/single-leg-balance-with-reach-excursion", src: "Brookbush Institute" },
+      { name: "Single-leg calf raise", dose: "2 × 12/leg",
+        how: "Stand on one foot, fingertips on a wall if needed. Rise onto your toes, pause, and lower slowly.",
+        url: "https://fitbod.me/exercises/single-leg-standing-calf-raise", src: "Fitbod" }
+    ]
+  },
+  {
+    id: "runners-workout",
+    name: "Runner's Workout",
+    meta: "About 10 min · before a run",
+    rules: [
+      ["When", "Right before every run"],
+      ["Space", "About 20 m of flat ground"],
+      ["Effort", "Easy and loose; save the speed for strides"]
+    ],
+    tip: "Dynamic moves only before a run; save static stretching for after.",
+    exercises: [
+      { name: "Leg swings (front to back)", dose: "10/leg",
+        how: "Hand on a wall for balance. Swing one leg forward and back in a smooth, growing arc, keeping your torso tall.",
+        url: "https://resources.specialolympics.org/sports-essentials/sports-and-coaching/warm-up-and-cool-down-videos/dynamic-warm-up-forward-and-lateral-leg-swings", src: "Special Olympics" },
+      { name: "Leg swings (side to side)", dose: "10/leg",
+        how: "Face the wall with both hands on it. Swing one leg out to the side and back across your body.",
+        url: "https://resources.specialolympics.org/sports-essentials/sports-and-coaching/warm-up-and-cool-down-videos/dynamic-warm-up-forward-and-lateral-leg-swings", src: "Special Olympics" },
+      { name: "Walking lunges", dose: "10/leg",
+        how: "Step forward into a lunge with both knees near 90°, then bring the back foot through into the next lunge. Chest tall.",
+        url: "https://mayoclinic.org/connected-care/find-a-hallway-and-try-some-walking-lunges/vid-20307386", src: "Mayo Clinic" },
+      { name: "Open the gate", dose: "8/leg",
+        how: "Lift one knee to hip height in front of you, then rotate it out to the side and lower it, like a gate swinging open. Reverse to close the gate.",
+        url: "https://fitwill.app/exercise/8065/gate-openers-beginner/", src: "Fitwill" },
+      { name: "A-skips", dose: "2 × 20 m",
+        how: "Skip forward, driving one knee up to hip height while the other leg pushes off its toes. Pump your arms like you're running.",
+        url: "https://youtu.be/RKmVZe45CJI", src: "YouTube" },
+      { name: "Butt kicks", dose: "2 × 20 m",
+        how: "Jog forward with quick steps, pulling each heel up toward your glutes. Land lightly on the balls of your feet.",
+        url: "https://fitbod.me/exercises/butt-kick", src: "Fitbod" },
+      { name: "Strides", dose: "4 × 80 m",
+        how: "Gradually build to about 90% speed over 80 m, hold good form, then ease off. Walk back to recover fully between each one.",
+        url: "https://therunningchannel.com/how-to-run-strides", src: "The Running Channel" }
+    ]
   }
 ];
 
@@ -408,14 +720,14 @@ function show(id) {
   out.innerHTML = `
     <div class="head"><h2>${icon(p.id)}${esc(p.name)}</h2><span class="meta">${esc(p.meta)}</span></div>
     <ul class="rules">${p.rules.map(r => `<li><b>${esc(r[0])}</b>${esc(r[1])}</li>`).join("")}</ul>
-    <ol>${p.exercises.map(e => `
+    ${(p.groups || [{ exercises: p.exercises }]).map(g => `${g.title ? `<h3>${esc(g.title)}</h3>` : ""}<ol>${g.exercises.map(e => `
       <li class="row" tabindex="0" role="checkbox" aria-checked="false">
         <span class="name">${esc(e.name)}</span>
         <span class="dose">${esc(e.dose)}</span>
         ${FIG.P[e.name] ? `<div class="pic">${FIG.svg(FIG.P[e.name], e.name)}</div>` : ""}
         <p class="how">${esc(e.how)}${e.targets ? `<span class="tg">Targets: ${esc(e.targets)}</span>` : ""}</p>
         <div class="vid"><a href="${esc(e.url)}" target="_blank" rel="noopener">Watch the video ↗</a> <span>${esc(e.src)}</span></div>
-      </li>`).join("")}</ol>
+      </li>`).join("")}</ol>`).join("")}
     <div class="foot"><p class="tip">${esc(p.tip)}${p.source ? ` Source: <a href="${esc(p.source.url)}" target="_blank" rel="noopener">${esc(p.source.label)}</a>` : ""}</p><button class="reset" type="button">Reset checkmarks</button></div>`;
 }
 
